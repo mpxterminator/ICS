@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juego de Ciencias Sociales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            max-width: 800px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 2rem;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .mode-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .mode-btn {
+            background: linear-gradient(145deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 1.5rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .game-area {
+            display: none;
+        }
+
+        .game-area.active {
+            display: block;
+        }
+
+        .question-card {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #2d3748;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .option-btn {
+            background: #e2e8f0;
+            border: 2px solid transparent;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background: #cbd5e0;
+            border-color: #667eea;
+        }
+
+        .option-btn.correct {
+            background: #68d391;
+            border-color: #38a169;
+            color: white;
+        }
+
+        .option-btn.incorrect {
+            background: #fc8181;
+            border-color: #e53e3e;
+            color: white;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #edf2f7;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .next-btn, .restart-btn, .back-btn {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover, .restart-btn:hover, .back-btn:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            background: #4a5568;
+        }
+
+        .back-btn:hover {
+            background: #2d3748;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .final-score {
+            text-align: center;
+            padding: 2rem;
+            background: #f7fafc;
+            border-radius: 15px;
+        }
+
+        .score-text {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4a5568;
+            margin-bottom: 1rem;
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e53e3e;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 1rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🧠 Ciencias Sociales</h1>
+        
+        <div id="modeSelection" class="mode-selection">
+            <button class="mode-btn" onclick="startGame('practice')">
+                📚 Modo Práctica<br>
+                <small>Sin límite de tiempo</small>
+            </button>
+            <button class="mode-btn" onclick="startGame('timed')">
+                ⏱️ Modo Cronometrado<br>
+                <small>30 segundos por pregunta</small>
+            </button>
+            <button class="mode-btn" onclick="startGame('challenge')">
+                🏆 Modo Desafío<br>
+                <small>¡Sin errores permitidos!</small>
+            </button>
+            <button class="mode-btn" onclick="startGame('survival')">
+                🔥 Modo Supervivencia<br>
+                <small>3 vidas, tiempo decreciente</small>
+            </button>
+        </div>
+
+        <div id="gameArea" class="game-area">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="currentQuestion">1</div>
+                    <div class="stat-label">Pregunta</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="score">0</div>
+                    <div class="stat-label">Puntos</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="streak">0</div>
+                    <div class="stat-label">Racha</div>
+                </div>
+                <div class="stat-item" id="livesSection" style="display: none;">
+                    <div class="stat-value" id="lives">❤️❤️❤️</div>
+                    <div class="stat-label">Vidas</div>
+                </div>
+                <div class="stat-item" id="timerSection" style="display: none;">
+                    <div class="stat-value timer" id="timer">30</div>
+                    <div class="stat-label">Segundos</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="back-btn" onclick="backToMenu()">Volver al Menú</button>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Siguiente Pregunta</button>
+            </div>
+        </div>
+
+        <div id="finalScore" class="final-score" style="display: none;">
+            <div class="score-text" id="finalScoreText"></div>
+            <p id="finalMessage"></p>
+            <button class="restart-btn" onclick="backToMenu()">Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "¿Qué es la personalidad?",
+                options: [
+                    "Rasgos psicológicos que definen nuestra forma de ser y actuar",
+                    "Suma de todas las acciones y comportamientos en una persona",
+                    "La manera en la que reaccionamos a estímulos externos"
+                ],
+                correct: 0
+            },
+            {
+                question: "Ser individual no significa que nos alejemos de la sociedad y estemos solos.",
+                options: [
+                    "Verdadero",
+                    "Falso"
+                ],
+                correct: 0
+            },
+            {
+                question: "Sensación de carencia de bienes y servicios básicos para la vida:",
+                options: [
+                    "Desigualdad económica",
+                    "Insatisfacción de necesidades",
+                    "Necesidades"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Quién dijo la siguiente frase?: 'Si un objeto se hace por partes e intervienen varias personas, ¿se producirá más rápido y mejor?'",
+                options: [
+                    "Carl Marx",
+                    "Will Smith",
+                    "Adam Smith"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Cuál es la ciencia que estudia la humanidad, enfocándose en las sociedades, culturas y diversidad de la experiencia humana a lo largo del tiempo?",
+                options: [
+                    "Sociología",
+                    "Antropología",
+                    "Arqueología"
+                ],
+                correct: 1
+            },
+            {
+                question: "La principal característica de las ciencias sociales es que son independientes:",
+                options: [
+                    "Verdadero",
+                    "Falso"
+                ],
+                correct: 1
+            },
+            {
+                question: "Las necesidades humanas se dividen en:",
+                options: [
+                    "2",
+                    "3",
+                    "4"
+                ],
+                correct: 0
+            },
+            {
+                question: "La economía es la ciencia que estudia el dinero en un país:",
+                options: [
+                    "Verdadero",
+                    "Falso"
+                ],
+                correct: 1
+            },
+            {
+                question: "No es un ejemplo de una necesidad no vital:",
+                options: [
+                    "Educación",
+                    "Agua",
+                    "Ir a un concierto"
+                ],
+                correct: 1
+            },
+            {
+                question: "Algunas de las principales causas de los problemas sociales es el aumento de la criminalidad, desintegración familiar, exclusión social y desigualdad:",
+                options: [
+                    "Falso",
+                    "Verdadero"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué es la economía?",
+                options: [
+                    "La ciencia que estudia cómo se administran recursos escasos para satisfacer necesidades",
+                    "La producción de objetos de lujo",
+                    "El sistema jurídico de un país"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué son los procesos productivos?",
+                options: [
+                    "El conjunto de actividades para transformar recursos en bienes y servicios",
+                    "El consumo inmediato de necesidades vitales",
+                    "El comercio internacional únicamente"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es un reto económico del siglo XXI?",
+                options: [
+                    "Cambio climático y sostenibilidad",
+                    "Descubrimiento de América",
+                    "Guerras medievales"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué diferencia a una organización social de una institución social?",
+                options: [
+                    "Una institución establece normas y reglas formales; una organización puede ser más flexible y práctica",
+                    "Ambas significan lo mismo",
+                    "La organización social solo existe en el ámbito privado"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál de estas es una institución social?",
+                options: [
+                    "La familia",
+                    "El acto de consumo",
+                    "La competencia económica"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué diferencia a los bienes de los servicios?",
+                options: [
+                    "Los bienes son materiales y los servicios son intangibles",
+                    "Los bienes son gratuitos y los servicios siempre son pagados",
+                    "Los bienes no satisfacen necesidades, los servicios sí"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es una necesidad del siglo XXI?",
+                options: [
+                    "Acceso a internet y tecnología digital",
+                    "El trueque de alimentos básicos",
+                    "El uso de herramientas de piedra"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es un ejemplo de producción primaria?",
+                options: [
+                    "Agricultura y ganadería",
+                    "Fabricación de autos",
+                    "Servicios financieros"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es un ejemplo de producción secundaria?",
+                options: [
+                    "Industria textil y construcción",
+                    "Pesca artesanal",
+                    "Enseñanza escolar"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es un ejemplo de producción terciaria?",
+                options: [
+                    "Comercio y turismo",
+                    "Minería y extracción",
+                    "Agricultura de subsistencia"
+                ],
+                correct: 0
+            }
+        ];
+
+        let gameMode = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let timer = null;
+        let timeLeft = 30;
+        let gameQuestions = [];
+        let answered = false;
+        let lives = 3;
+
+        function startGame(mode) {
+            gameMode = mode;
+            currentQuestionIndex = 0;
+            score = 0;
+            streak = 0;
+            maxStreak = 0;
+            answered = false;
+            lives = 3;
+            
+            // Mezclar preguntas
+            gameQuestions = [...questions].sort(() => Math.random() - 0.5);
+            
+            document.getElementById('modeSelection').style.display = 'none';
+            document.getElementById('gameArea').classList.add('active');
+            document.getElementById('finalScore').style.display = 'none';
+            
+            if (mode === 'timed' || mode === 'survival') {
+                document.getElementById('timerSection').style.display = 'block';
+            } else {
+                document.getElementById('timerSection').style.display = 'none';
+            }
+            
+            if (mode === 'survival') {
+                document.getElementById('livesSection').style.display = 'block';
+                updateLivesDisplay();
+            } else {
+                document.getElementById('livesSection').style.display = 'none';
+            }
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= gameQuestions.length) {
+                endGame();
+                return;
+            }
+
+            answered = false;
+            const question = gameQuestions[currentQuestionIndex];
+            
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('score').textContent = score;
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('nextBtn').style.display = 'none';
+            
+            // Actualizar barra de progreso
+            const progress = ((currentQuestionIndex) / gameQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = `${String.fromCharCode(65 + index)}) ${option}`;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+            
+            if (gameMode === 'timed') {
+                timeLeft = 30;
+                document.getElementById('timer').textContent = timeLeft;
+                startTimer();
+            } else if (gameMode === 'survival') {
+                // Tiempo decreciente: empieza con 45 segundos y disminuye 2 segundos cada pregunta
+                timeLeft = Math.max(15, 45 - (currentQuestionIndex * 2));
+                document.getElementById('timer').textContent = timeLeft;
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    if (!answered) {
+                        selectAnswer(-1); // Respuesta incorrecta por tiempo agotado
+                    }
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+            
+            answered = true;
+            clearInterval(timer);
+            
+            const question = gameQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option-btn');
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && selectedIndex !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            if (selectedIndex === question.correct) {
+                score += 10;
+                streak++;
+                maxStreak = Math.max(maxStreak, streak);
+                
+                if (streak >= 3) {
+                    score += 5; // Bonus por racha
+                }
+            } else {
+                streak = 0;
+                if (gameMode === 'challenge') {
+                    endGame();
+                    return;
+                } else if (gameMode === 'survival') {
+                    lives--;
+                    updateLivesDisplay();
+                    if (lives <= 0) {
+                        endGame();
+                        return;
+                    }
+                }
+            }
+            
+            document.getElementById('score').textContent = score;
+            document.getElementById('streak').textContent = streak;
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function endGame() {
+            clearInterval(timer);
+            document.getElementById('gameArea').classList.remove('active');
+            document.getElementById('finalScore').style.display = 'block';
+            
+            const totalQuestions = currentQuestionIndex + (answered ? 1 : 0);
+            const percentage = Math.round((score / (gameQuestions.length * 10)) * 100);
+            
+            document.getElementById('finalScoreText').textContent = `${score} puntos`;
+            
+            let message = `Respondiste ${totalQuestions} de ${gameQuestions.length} preguntas.\n`;
+            message += `Racha máxima: ${maxStreak}\n`;
+            
+            if (percentage >= 90) {
+                message += "¡Excelente! Dominas muy bien los conceptos de ciencias sociales. 🏆";
+            } else if (percentage >= 70) {
+                message += "¡Muy bien! Tienes un buen conocimiento del tema. 👏";
+            } else if (percentage >= 50) {
+                message += "Buen intento. Sigue estudiando para mejorar. 📚";
+            } else {
+                message += "Necesitas repasar más los conceptos. ¡No te rindas! 💪";
+            }
+            
+            document.getElementById('finalMessage').textContent = message;
+        }
+
+        function updateLivesDisplay() {
+            const livesEmojis = '❤️'.repeat(lives) + '💔'.repeat(3 - lives);
+            document.getElementById('lives').textContent = livesEmojis;
+        }
+
+        function backToMenu() {
+            clearInterval(timer);
+            document.getElementById('modeSelection').style.display = 'grid';
+            document.getElementById('gameArea').classList.remove('active');
+            document.getElementById('finalScore').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
